@@ -52,7 +52,7 @@ pipeline {
                                 printf '%s' "$DOCKERHUB_TOKEN" |
                                     docker login --username "$DOCKERHUB_USER" --password-stdin
 
-                                remote_image="islemsekrani/atelier4-app:autolocfin-jenkins-$BUILD_NUMBER"
+                                remote_image="islemsekrani/autolocfin:jenkins-$BUILD_NUMBER"
                                 docker tag "autolocfin:jenkins-$BUILD_NUMBER" "$remote_image"
                                 docker push "$remote_image"
                             '''
