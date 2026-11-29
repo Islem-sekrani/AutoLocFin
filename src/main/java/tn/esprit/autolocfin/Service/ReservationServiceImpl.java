@@ -2,8 +2,10 @@ package tn.esprit.autolocfin.Service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.autolocfin.Entities.Contrat;
 import tn.esprit.autolocfin.Entities.Reservation;
 import tn.esprit.autolocfin.Entities.statutReservation;
+import tn.esprit.autolocfin.repositories.ContratRepository;
 import tn.esprit.autolocfin.repositories.ReservationRepository;
 
 import java.time.LocalDate;
@@ -14,6 +16,7 @@ import java.util.List;
 public class ReservationServiceImpl implements IResevationService{
 
     private final ReservationRepository rrep;
+    private final ContratRepository crep;
 
     @Override
     public Reservation ajouterReservation(Reservation reservation) {
@@ -54,6 +57,14 @@ public class ReservationServiceImpl implements IResevationService{
     public List<Reservation> selectByFinEtStatus(LocalDate debut, LocalDate fin, statutReservation s) {
         return rrep.findByDateFinBetweenAndStatut(debut, fin, s);
 
+    }
+    @Override
+    public Contrat ajouterContrat(Contrat c, LocalDate debut){
+        Contrat ct = crep.save(c);
+        Reservation res = rrep.findByDateDebut(debut);
+        ct.setReservation(res);
+        crep.save(c);
+        return ct;
     }
 
 }
