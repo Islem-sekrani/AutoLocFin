@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autolocfin.Entities.Reservation;
 import tn.esprit.autolocfin.Entities.statutReservation;
 import tn.esprit.autolocfin.Service.IResevationService;
+import tn.esprit.autolocfin.controllers.dto.ReservationCreateRequest;
+import tn.esprit.autolocfin.controllers.dto.ReservationUpdateRequest;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -17,7 +19,12 @@ public class ReservationController {
     private final IResevationService ires;
 
     @PostMapping("/addRes")
-    Reservation ajouterReservation(@RequestBody Reservation reservation){
+    Reservation ajouterReservation(@RequestBody ReservationCreateRequest request){
+        Reservation reservation = new Reservation(
+                null,
+                request.dateDebut(),
+                request.dateFin(),
+                request.statut());
         return ires.ajouterReservation(reservation);
     }
     @DeleteMapping("/DeleteRes/{idReservation}")
@@ -25,12 +32,24 @@ public class ReservationController {
         ires.supprimerReservation(idReservation);
     }
     @PutMapping("/UpdateRes")
-    public Reservation modifierReservation(@RequestBody Reservation reservation) {
+    public Reservation modifierReservation(@RequestBody ReservationUpdateRequest request) {
+        Reservation reservation = new Reservation(
+                request.idReservation(),
+                request.dateDebut(),
+                request.dateFin(),
+                request.statut());
         return ires.modifierReservation(reservation);
     }
 
     @PostMapping("/addListRes")
-    public List<Reservation> ajouterListe(@RequestBody List<Reservation> reservations) {
+    public List<Reservation> ajouterListe(@RequestBody List<ReservationCreateRequest> requests) {
+        List<Reservation> reservations = requests.stream()
+                .map(request -> new Reservation(
+                        null,
+                        request.dateDebut(),
+                        request.dateFin(),
+                        request.statut()))
+                .toList();
         return ires.ajouterListe(reservations);
     }
 
@@ -47,7 +66,9 @@ public class ReservationController {
         return ires.selectRByDB(date);
     }
     @GetMapping("/{debut}/{fin}/{s}")
-    List<Reservation> selectByFinEtStatus(LocalDate debut, LocalDate fin, statutReservation s){
+    List<Reservation> selectByFinEtStatus(@PathVariable("debut") LocalDate debut,
+                                          @PathVariable("fin") LocalDate fin,
+                                          @PathVariable("s") statutReservation s){
         return ires.selectByFinEtStatus(debut, fin, s);
     }
 }
